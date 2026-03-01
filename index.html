@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Распорядок дня</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #f0f7f4 0%, #e2efe9 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 16px 40px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 36px;
+            box-shadow: 0 20px 40px rgba(0, 40, 30, 0.15), 0 6px 12px rgba(0, 20, 15, 0.1);
+            padding: 24px 20px;
+            border: 1px solid rgba(70, 130, 120, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .date-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e3b3a;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 40px;
+            margin-bottom: 28px;
+            font-weight: 500;
+            box-shadow: 0 6px 14px rgba(20, 70, 60, 0.3);
+        }
+
+        .date-badge .day {
+            font-size: 1.2rem;
+            letter-spacing: 0.3px;
+        }
+
+        .date-badge .date {
+            background: rgba(255,255,255,0.15);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #0b2d2b;
+            margin-bottom: 8px;
+            padding-left: 8px;
+        }
+
+        .task-list {
+            list-style: none;
+            margin: 18px 0 28px;
+        }
+
+        .task-item {
+            background: white;
+            border-radius: 60px;
+            padding: 14px 18px 14px 22px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 10px rgba(0, 30, 20, 0.05);
+            border: 1px solid #d0e8e2;
+            transition: all 0.15s;
+        }
+
+        .task-item:hover {
+            border-color: #2f9e8f;
+            box-shadow: 0 8px 18px rgba(30, 100, 80, 0.1);
+        }
+
+        .task-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #2f9e8f;
+            background: white;
+            cursor: pointer;
+            transition: 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .task-checkbox:checked {
+            background: #2f9e8f;
+            border-color: #2f9e8f;
+            box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.15);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+            background-size: 16px;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .task-text {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1d3d39;
+            line-height: 1.3;
+            flex: 1;
+        }
+
+        .task-time {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: #648d85;
+            background: #ebf6f2;
+            padding: 5px 12px;
+            border-radius: 40px;
+            white-space: nowrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #166b5f, #1d8b7a);
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.3rem;
+            padding: 20px 24px;
+            border-radius: 60px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 12px 24px -8px rgba(20, 90, 80, 0.5);
+            transition: 0.15s;
+            margin: 16px 0 20px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+            box-shadow: 0 6px 12px rgba(20, 80, 70, 0.5);
+        }
+
+        .btn span:last-child {
+            font-size: 1.6rem;
+            opacity: 0.9;
+        }
+
+        .result-panel {
+            background: white;
+            border-radius: 48px;
+            padding: 20px 22px;
+            margin: 10px 0 18px;
+            border: 1px solid #c0dfd7;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.02), 0 8px 18px rgba(0, 60, 40, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .percent-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: conic-gradient(#2f9e8f calc(1% * var(--percent)), #e4f2ee 0deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: #10584b;
+            position: relative;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .percent-circle::before {
+            content: '';
+            width: 62px;
+            height: 62px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .percent-value {
+            position: relative;
+            z-index: 2;
+        }
+
+        .verdict {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #0f4c43;
+            text-align: right;
+            line-height: 1.2;
+        }
+
+        .verdict-small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #648d85;
+            display: block;
+        }
+
+        .disclaimer {
+            font-size: 0.85rem;
+            color: #4e736b;
+            background: rgba(255,255,255,0.7);
+            padding: 18px 20px;
+            border-radius: 34px;
+            text-align: center;
+            border: 1px dashed #7ab3a7;
+            backdrop-filter: blur(4px);
+            margin-top: 10px;
+            line-height: 1.5;
+            max-width: 400px;
+        }
+
+        .reset-btn {
+            background: none;
+            border: 1.5px solid #7bb0a6;
+            color: #1a5c52;
+            font-weight: 500;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            width: fit-content;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .reset-btn:active {
+            background: #d0eee7;
+        }
+
+        footer {
+            display: flex;
+            justify-content: center;
+        }
+
+        /* скрытое для пустого процента */
+        :root {
+            --percent: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <!-- шапка с днём -->
+        <div class="date-badge" id="dateBadge">
+            <span class="day" id="dayName"></span>
+            <span class="date" id="dateString"></span>
+        </div>
+
+        <h2>📋 План на сегодня</h2>
+
+        <!-- список задач будет вставлен сюда js -->
+        <ul class="task-list" id="taskList"></ul>
+
+        <!-- кнопка подведения итогов -->
+        <button class="btn" id="summaryBtn">
+            <span>Итоги дня</span>
+            <span>📊</span>
+        </button>
+
+        <!-- панель результатов (изначально скрыта, появляется после нажатия) -->
+        <div class="result-panel" id="resultPanel" style="display: none;">
+            <div class="percent-circle" id="percentCircle" style="--percent:0;">
+                <span class="percent-value" id="percentValue">0%</span>
+            </div>
+            <div class="verdict" id="verdictText">
+                — <span class="verdict-small" id="subVerdict"></span>
+            </div>
+        </div>
+
+        <!-- маленькая кнопка сброса отметок (на случай если день закончился) -->
+        <div style="display: flex; justify-content: flex-end;">
+            <button class="reset-btn" id="resetBtn">⟲ сбросить всё</button>
+        </div>
+    </div>
+
+    <!-- дисклеймер отдельной карточкой (как просили) -->
+    <div class="disclaimer">
+        ⏳ Дисклеймер: распорядок — рекомендация, а не строгое правило. Если дела не вписываются в график, адаптируй задачи под удобное время. Гибкость — залог комфорта.
+    </div>
+
+    <script>
+        (function() {
+            // --- Дни и тренировки ---
+            const daysRussian = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+
+            // Определяем тип тренировки в зависимости от дня (0 вс, 1 пн ... 6 сб)
+            function getTrainingText(dayIndex) {
+                if (dayIndex === 0) return null; // воскресенье — тренировки нет
+                // понедельник = 1 -> (1-1)%3 = 0 -> А, вторник=2 -> (2-1)%3=1 -> Б, среда=3 -> 2 -> отдых и т.д.
+                const type = (dayIndex - 1) % 3; // 0-A, 1-Б, 2-отдых
+                if (type === 0) return 'Тренировка А (грудь, трицепс, плечи) + магазин';
+                if (type === 1) return 'Тренировка Б (спина, бицепс, ноги) + магазин';
+                return 'Отдых от тренажёров (растяжка, прогулка)';
+            }
+
+            // Базовая структура задач для дня (кроме воскресенья)
+            function getBaseWeekdayTasks(dayIndex) {
+                const training = getTrainingText(dayIndex);
+                return [
+                    { id: 'wake', text: 'Подъём', time: '07:00' },
+                    { id: 'study', text: 'ТЕХ учёба', time: '8:00–16:00' },
+                    { id: 'training', text: training, time: '16:00–18:00' }, // может быть null? но для вс отдельно
+                    { id: 'rest', text: 'Отдых, мелкие дела', time: '18:00–18:30' },
+                    { id: 'chores', text: 'Домашние дела', time: '18:30–20:00' },
+                    { id: 'selfdev', text: 'Саморазвитие (чтение)', time: '20:00–21:00' },
+                    { id: 'sleep', text: 'Сон', time: 'до 23:00' }
+                ];
+            }
+
+            // Задачи для воскресенья
+            const sundayTasks = [
+                { id: 'selfdev_sun', text: 'Саморазвитие (чтение)', time: '20:00–21:00' },
+                { id: 'sleep_sun', text: 'Сон', time: 'до 23:00' }
+            ];
+
+            // --- текущая дата ---
+            const today = new Date();
+            const dayIndex = today.getDay(); // 0 вс, 1 пн...
+            const dayName = daysRussian[dayIndex];
+            const dateStr = today.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }).replace(' г.', '');
+
+            document.getElementById('dayName').innerText = dayName;
+            document.getElementById('dateString').innerText = dateStr;
+
+            // Генерируем задачи для этого дня
+            let tasksForToday = [];
+            if (dayIndex === 0) { // воскресенье
+                tasksForToday = sundayTasks.map(t => ({ ...t }));
+            } else {
+                tasksForToday = getBaseWeekdayTasks(dayIndex);
+            }
+
+            // Уникальный ключ для localStorage на сегодня
+            const STORAGE_KEY = `day_${today.toISOString().slice(0,10)}`; // 2026-03-01
+
+            // Состояние чекбоксов: объект id -> boolean
+            let checks = {};
+
+            // Загружаем из localStorage
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    checks = JSON.parse(saved);
+                } else {
+                    // инициализируем все false
+                    tasksForToday.forEach(t => checks[t.id] = false);
+                }
+            } catch (e) {
+                tasksForToday.forEach(t => checks[t.id] = false);
+            }
+
+            // Рендерим список задач
+            const taskListEl = document.getElementById('taskList');
+            function renderTasks() {
+                taskListEl.innerHTML = '';
+                tasksForToday.forEach(task => {
+                    const li = document.createElement('li');
+                    li.className = 'task-item';
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.className = 'task-checkbox';
+                    checkbox.id = `chk_${task.id}`;
+                    checkbox.checked = checks[task.id] || false;
+
+                    // обработчик изменения
+                    checkbox.addEventListener('change', function(e) {
+                        checks[task.id] = e.target.checked;
+                        // сохраняем в localStorage
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(checks));
+                    });
+
+                    const textSpan = document.createElement('span');
+                    textSpan.className = 'task-text';
+                    textSpan.innerText = task.text;
+
+                    const timeSpan = document.createElement('span');
+                    timeSpan.className = 'task-time';
+                    timeSpan.innerText = task.time;
+
+                    li.appendChild(checkbox);
+                    li.appendChild(textSpan);
+                    li.appendChild(timeSpan);
+                    taskListEl.appendChild(li);
+                });
+            }
+
+            renderTasks();
+
+            // --- Кнопка "Итоги дня" ---
+            const resultPanel = document.getElementById('resultPanel');
+            const percentCircle = document.getElementById('percentCircle');
+            const percentValue = document.getElementById('percentValue');
+            const verdictEl = document.getElementById('verdictText');
+            const subVerdict = document.getElementById('subVerdict');
+
+            document.getElementById('summaryBtn').addEventListener('click', function() {
+                const total = tasksForToday.length;
+                if (total === 0) {
+                    alert('Сегодня нет задач (выходной? отдыхай!)');
+                    return;
+                }
+
+                let done = 0;
+                tasksForToday.forEach(task => {
+                    if (checks[task.id]) done++;
+                });
+
+                const percent = Math.round((done / total) * 100);
+                percentValue.innerText = percent + '%';
+                percentCircle.style.setProperty('--percent', percent);
+
+                // Определяем вердикт
+                let verdict = '';
+                let sub = '';
+                if (percent === 100) {
+                    verdict = 'Молодец! 🌟';
+                    sub = 'идеальный день';
+                } else if (percent >= 80) {
+                    verdict = 'Прекрасно ✨';
+                    sub = 'чуть-чуть до идеала';
+                } else if (percent >= 60) {
+                    verdict = 'Хорошо 👍';
+                    sub = 'продуктивно';
+                } else if (percent >= 40) {
+                    verdict = 'Удовлетворительно 📍';
+                    sub = 'можно лучше';
+                } else {
+                    verdict = 'Уже хорошо 🌱';
+                    sub = 'главное — начать';
+                }
+
+                verdictEl.innerText = verdict;
+                subVerdict.innerText = sub;
+
+                resultPanel.style.display = 'flex';
+            });
+
+            // Кнопка сброса отметок (для нового дня, если хочет начать заново)
+            document.getElementById('resetBtn').addEventListener('click', function() {
+                tasksForToday.forEach(task => checks[task.id] = false);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(checks));
+                renderTasks();  // обновить чекбоксы
+                resultPanel.style.display = 'none'; // скрыть результат
+            });
+
+            // Если в localStorage уже были данные, но вдруг не хватает каких-то id (например, добавили новую задачу) — подстрахуемся
+            // Синхронизируем: добавляем недостающие ключи со значением false
+            let changed = false;
+            tasksForToday.forEach(task => {
+                if (!(task.id in checks)) {
+                    checks[task.id] = false;
+                    changed = true;
+                }
+            });
+            // Также удалим устаревшие ключи (если задача удалилась) — необязательно, но можно оставить как есть.
+            if (changed) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(checks));
+                renderTasks();
+            }
+
+        })();
+    </script>
+</body>
+</html>
